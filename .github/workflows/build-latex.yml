@@ -1,0 +1,40 @@
+name: Build LaTeX PDFs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/report/**'
+      - 'docs/slides/**'
+      - '.github/workflows/build-latex.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Compile report and slides
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: |
+            docs/report/main.tex
+            docs/slides/slides.tex
+          latexmk_use_xelatex: false
+          args: -pdf -interaction=nonstopmode -halt-on-error
+      - name: Rename generated PDFs
+        run: |
+          cp docs/report/main.pdf Relatorio_Tecnico_Jalan.pdf
+          cp docs/slides/slides.pdf Apresentacao_Jalan.pdf
+      - name: Upload PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: entrega-jalan-pdfs
+          path: |
+            Relatorio_Tecnico_Jalan.pdf
+            Apresentacao_Jalan.pdf
+          if-no-files-found: error
