@@ -1,104 +1,85 @@
 # Jalan — Analisador Léxico
 
-Projeto acadêmico de Linguagens Formais e Autômatos Finitos: implementação de um analisador léxico para a linguagem fictícia Jalan.
+Projeto acadêmico da disciplina de Linguagens Formais e Autômatos Finitos. A Jalan é uma mini-linguagem fictícia usada para demonstrar a especificação de tokens por linguagens regulares e AFDs e sua implementação em Python.
 
-## Objetivo
+## Escopo
+O projeto implementa um analisador léxico (scanner). Ele reconhece e classifica lexemas, mas **não** implementa parser, análise semântica, verificação de tipos ou geração/execução de código.
 
-Ler um código-fonte Jalan e reconhecer sua sequência de tokens. Este projeto **não** implementa um parser nem valida a estrutura sintática completa dos programas.
+## Linguagem
+- Tipos: `int`, `double`, `string`, `bool`
+- Palavras reservadas: `if`, `else`, `while`, `for`, `function`, `return`, `show` e os tipos
+- Booleanos: `true`, `false`
+- Identificadores: `[A-Za-z_][A-Za-z0-9_]*`
+- Literais: inteiros, decimais, strings com escapes permitidos e booleanos
+- Operadores: `+ - * / % = == != > < >= <= && || !`
+- Delimitadores: `;`, parênteses, chaves e vírgula
+- Comentários: `//` até o fim da linha
 
-## Sintaxe inicial da Jalan
-
+## Exemplo
 ```jalan
 string nome = "Pedro";
 int idade = 22;
-double altura = 1.75;
-bool estudante = true;
-
-show("Olá, " + nome);
-
+bool ativo = true;
+show(nome);
 if (idade >= 18) {
     show("Maior de idade");
-} else {
-    show("Menor de idade");
 }
 ```
 
-## Categorias de tokens
-
-- **Tipos:** `int`, `double`, `string`, `bool`
-- **Controle:** `if`, `else`, `while`, `for`
-- **Funções/palavras reservadas:** `function`, `return`, `show`
-- **Booleanos:** `true`, `false`
-- **Identificadores:** nomes iniciados por letra ou `_`, seguidos por letras, números ou `_`
-- **Literais:** inteiros, decimais e strings entre aspas duplas
-- **Operadores:** `+ - * / % = == != > < >= <= && || !`
-- **Delimitadores:** `; ( ) { } ,`
-- **Comentários:** `//` até o fim da linha
-
-Espaços em branco e quebras de linha são ignorados entre tokens. O sinal `-` é reconhecido como operador separado, inclusive antes de um número.
-
 ## Estrutura
-
 ```text
 Jalan/
 ├── src/
-│   ├── main.py
-│   ├── lexer.py
 │   ├── identifiers.py
 │   ├── literals.py
-│   └── symbols.py
+│   ├── symbols.py
+│   ├── lexer.py
+│   └── main.py
 ├── tests/
 │   ├── test_identifiers.py
 │   ├── test_literals.py
-│   └── test_symbols.py
+│   ├── test_symbols.py
+│   └── test_lexer.py
 └── docs/
-    ├── report/
-    ├── slides/
-    └── diagrams/
+    ├── report/main.tex
+    ├── slides/slides.tex
+    └── README.md
 ```
 
-## Contrato entre os módulos
-
-Para facilitar a integração, cada reconhecedor recebe o texto e a posição atual e retorna:
-
-- um dicionário de token, se reconhecer algo naquela posição; ou
-- `None`, se não reconhecer.
-
-Formato padrão do token:
-
-```python
-{
-    "type": "IDENTIFIER",
-    "value": "idade",
-    "line": 1,
-    "column": 5
-}
-```
-
-O reconhecedor também deve informar quantos caracteres consumiu. A interface sugerida é:
-
-```python
-recognize(source: str, position: int, line: int, column: int)
-# Retorno: (token, consumed) ou None
-```
-
-**Importante:** conversem antes de implementar para manter exatamente essa interface e os nomes dos tipos de token.
-
-## Como executar
-
-Na raiz do projeto:
+## Executar
+Requer Python 3.10+ (a versão usada nos testes do grupo foi Python 3.13.3).
 
 ```bash
 python src/main.py
 ```
 
-Os módulos ainda serão implementados pelos integrantes. Por enquanto, este repositório é o ponto de partida e o contrato de integração.
+## Testes
+Instale pytest e execute a suíte completa:
 
-## Divisão de trabalho
+```bash
+python -m pip install pytest
+python -m pytest -v
+```
 
-- João Victor: `identifiers.py` — identificadores e palavras reservadas.
-- Paulista: `literals.py` — números, strings e booleanos.
-- Paulo: `symbols.py` — operadores, delimitadores e comentários.
-- Carlysson: `lexer.py` e `main.py` — varredura, integração e tratamento de erros léxicos.
+## Documentação em LaTeX
+Os fontes exigidos para a entrega estão em `docs/report/main.tex` (classe `article`) e `docs/slides/slides.tex` (classe `beamer`). O relatório utiliza `amsmath`, `listings` e `tikz` para fórmulas, código e diagramas vetoriais. Para compilar localmente, com uma distribuição LaTeX instalada:
 
-Cada integrante também documenta os AFDs de sua categoria e prepara os testes correspondentes.
+```bash
+cd docs/report
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+cd ../slides
+pdflatex -interaction=nonstopmode -halt-on-error slides.tex
+pdflatex -interaction=nonstopmode -halt-on-error slides.tex
+```
+
+O workflow `Build LaTeX PDFs` compila os dois documentos e publica os PDFs gerados como artefatos da execução do GitHub Actions.
+
+## Equipe
+- Carlysson — lexer, integração e tratamento de erros
+- João Victor — identificadores e palavras reservadas
+- Paulista — literais
+- Paulo — operadores, delimitadores e comentários
+
+## Limites e observações
+A sequência de tokens não garante que o programa seja sintaticamente válido. O analisador apenas reconhece categorias léxicas. Os testes devem ser executados novamente na versão exata entregue; números de execuções antigas não são apresentados como resultados atuais.
