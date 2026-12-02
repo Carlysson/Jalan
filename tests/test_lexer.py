@@ -67,7 +67,7 @@ def test_deve_gerar_erro_com_linha_e_coluna():
 
 
 def test_comentario_crlf_preserva_linha_do_proximo_token():
-    source = "int idade = 22; // comentario\\r\\nshow(idade);"
+    source = "int idade = 22; // comentario\r\nshow(idade);"
 
     tokens = tokenize(source)
     show_token = next(token for token in tokens if token["value"] == "show")
@@ -79,7 +79,7 @@ def test_comentario_crlf_preserva_linha_do_proximo_token():
 
 
 def test_comentario_crlf_sem_token_depois_nao_gera_linha_extra():
-    source = "// comentario\\r\\n"
+    source = "// comentario\r\n"
 
     tokens = tokenize(source)
 
