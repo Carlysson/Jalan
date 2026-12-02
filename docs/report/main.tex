@@ -145,7 +145,7 @@ O diagrama possui uma transição $q_0\xrightarrow{d}q_1$ e um laço $q_1\xright
 Q=\{q_0,q_1,q_2,q_3\},\quad
 \Sigma=D\cup\{.\},\quad F=\{q_3\}.
 \]
-As transições são $q_0\xrightarrow{d}q_1$, $q_1\xrightarrow{d}q_1$, $q_1\xrightarrow{.}q_2$, $q_2\xrightarrow{d}q_3$ e $q_3\xrightarrow{d}q_3$. A expressão regular é $D^+\.D^+$. O estado $q_2$ não é final, exigindo ao menos um dígito após o ponto.
+As transições são $q_0\xrightarrow{d}q_1$, $q_1\xrightarrow{d}q_1$, $q_1\xrightarrow{.}q_2$, $q_2\xrightarrow{d}q_3$ e $q_3\xrightarrow{d}q_3$. A expressão regular é $D^+\,\texttt{.}\,D^+$. O estado $q_2$ não é final, exigindo ao menos um dígito após o ponto.
 
 \begin{center}
 \begin{tikzpicture}[node distance=18mm,on grid,auto]
@@ -241,7 +241,7 @@ A saída contém, entre outros, \texttt{KEYWORD} para \texttt{string}, \texttt{I
 
 \section{Testes automatizados}
 O projeto utiliza \texttt{pytest}. A suíte publicada está organizada em \texttt{test\_identifiers.py}, \texttt{test\_literals.py}, \texttt{test\_symbols.py} e \texttt{test\_lexer.py}. Os casos cobrem entradas válidas e inválidas, palavras reservadas, números, strings e escapes, booleanos, maior casamento, comentários, delimitadores, linhas/colunas, caracteres inválidos e integração. Para reproduzir a verificação, execute na raiz do repositório:
-\begin{lstlisting}[language=bash]
+\begin{lstlisting}[basicstyle=\ttfamily\small]
 python -m pip install pytest
 python -m pytest -v
 \end{lstlisting}
