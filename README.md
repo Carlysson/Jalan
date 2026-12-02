@@ -73,7 +73,7 @@ pdflatex -interaction=nonstopmode -halt-on-error slides.tex
 pdflatex -interaction=nonstopmode -halt-on-error slides.tex
 ```
 
-O workflow `Build LaTeX PDFs` compila os dois documentos e publica os PDFs gerados como artefatos da execução do GitHub Actions.
+O workflow `Build LaTeX PDFs` executa a suíte `pytest`, compila os dois documentos e publica `main.pdf` (relatório) e `slides.pdf` (apresentação) como artefatos da execução do GitHub Actions. Acesse a aba **Actions**, abra a execução mais recente e baixe o artefato `jalan-documentos-pdf`.
 
 ## Equipe
 - Carlysson — lexer, integração e tratamento de erros
