@@ -30,7 +30,7 @@ def recognize(source: str, position: int, line: int = 1, column: int = 1):
         if end == -1:
             end = len(source)
         value = source[position:end].rstrip("\r")
-        return _token(COMMENT, value, line, column), len(value)
+        return _token(COMMENT, value, line, column), end - position
 
     # 2. Operadores de dois caracteres
 
