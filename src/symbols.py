@@ -26,10 +26,12 @@ def recognize(source: str, position: int, line: int = 1, column: int = 1):
     # 1. Comentário "//" até o fim da linha (testar antes do operador "/")
 
     if source.startswith("//", position):
-        end = source.find("\n", position)
-        if end == -1:
-            end = len(source)
-        value = source[position:end].rstrip("\r")
+        line_breaks = [
+            index for marker in ("\r", "\n")
+            if (index := source.find(marker, position)) != -1
+        ]
+        end = min(line_breaks) if line_breaks else len(source)
+        value = source[position:end]
         return _token(COMMENT, value, line, column), end - position
 
     # 2. Operadores de dois caracteres
