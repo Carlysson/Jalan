@@ -1,0 +1,179 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\usepackage{listings}
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+\title{Jalan: um analisador léxico baseado em AFDs}
+\subtitle{Linguagens Formais e Autômatos Finitos}
+\author{Carlysson \and João Victor \and Paulista \and Paulo}
+\institute{Projeto prático}
+\date{Dezembro de 2026}
+\tikzset{>=Stealth,initial text={},every state/.style={minimum size=6mm},accepting/.style={double}}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{Objetivo e escopo}
+\begin{itemize}
+\item Especificar uma mini-linguagem chamada Jalan.
+\item Reconhecer lexemas e classificá-los em tokens.
+\item Relacionar linguagens regulares, AFDs e implementação em Python.
+\item Escopo: análise léxica; não há parser, análise semântica ou geração de código.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Exemplo de código Jalan}
+\begin{lstlisting}[basicstyle=\ttfamily\small]
+string nome = "Pedro";
+int idade = 22;
+bool ativo = true;
+show(nome);
+if (idade >= 18) {
+    show("Maior de idade");
+}
+\end{lstlisting}
+O analisador identifica cada lexema, mas não verifica a estrutura sintática completa.
+\end{frame}
+
+\begin{frame}{O que é um token?}
+\begin{itemize}
+\item Lexema: sequência de caracteres encontrada no código.
+\item Token: categoria atribuída ao lexema.
+\item Exemplo: \texttt{int idade = 22;}
+\end{itemize}
+\begin{center}
+\begin{tabular}{c|ccccc}
+Lexema & int & idade & = & 22 & ;\\\hline
+Token & KEYWORD & IDENTIFIER & OPERATOR & INTEGER\_LITERAL & DELIMITER
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{Definição formal do AFD}
+\[
+M=(Q,\Sigma,\delta,q_0,F)
+\]
+\begin{itemize}
+\item $Q$: conjunto finito de estados.
+\item $\Sigma$: alfabeto de entrada.
+\item $\delta$: função de transição.
+\item $q_0$: estado inicial.
+\item $F$: estados finais (aceitação).
+\end{itemize}
+\[
+\delta:Q\times\Sigma\rightarrow Q
+\]
+A palavra é aceita quando o processamento termina em um estado de $F$.
+\end{frame}
+
+\begin{frame}{Identificadores}
+Regra: \texttt{[A-Za-z\_][A-Za-z0-9\_]*}.
+\begin{center}
+\begin{tikzpicture}[node distance=25mm,on grid,auto]
+\node[state,initial] (q0) {$q_0$};
+\node[state,accepting] (q1) [right=of q0] {$q_1$};
+\node[state] (qe) [below=of q1] {$q_e$};
+\path[->] (q0) edge node {L} (q1)
+(q0) edge[bend right=20] node[below] {D,O} (qe)
+(q1) edge[loop above] node {L,D} ()
+(q1) edge node[right] {O} (qe)
+(qe) edge[loop right] node {L,D,O} ();
+\end{tikzpicture}
+\end{center}
+Após o AFD, o conjunto de palavras reservadas determina KEYWORD ou IDENTIFIER.
+\end{frame}
+
+\begin{frame}{Literais: números e strings}
+\begin{columns}
+\column{0.48\textwidth}
+\textbf{Inteiros}
+\[
+D^+
+\]
+Um ou mais dígitos. O sinal de menos é operador separado.
+\textbf{Decimais}
+\[
+D^+\.D^+
+\]
+Exigem dígitos antes e depois do ponto.
+\column{0.48\textwidth}
+\textbf{Strings}
+\begin{itemize}
+\item Aspas duplas.
+\item Podem ser vazias.
+\item Escapes: \texttt{\"}, \texttt{\\}, \texttt{\textbackslash n}, \texttt{\textbackslash t}, \texttt{\textbackslash r}.
+\item Sem quebra física de linha.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Booleanos e minimização}
+O AFD reconhece exatamente \texttt{true} e \texttt{false}.
+\begin{itemize}
+\item Antes da minimização: dois estados distintos após os prefixos \texttt{tru} e \texttt{fals}.
+\item Ambos tinham a mesma continuação necessária: \texttt{e}.
+\item Estados equivalentes foram unidos em $q_{37}$.
+\item Resultado: oito estados no AFD booleano minimizado.
+\end{itemize}
+\[
+p\sim q \iff \forall w\in\Sigma^*,\
+(\delta^*(p,w)\in F\Leftrightarrow\delta^*(q,w)\in F)
+\]
+\end{frame}
+
+\begin{frame}{Operadores, delimitadores e comentários}
+\begin{itemize}
+\item Operadores simples: \texttt{+ - * / \% = > < !}.
+\item Compostos: \texttt{== != >= <= \&\& ||}.
+\item Delimitadores: \texttt{; ( ) \{ \} ,}.
+\item Comentário: \texttt{//} até o fim da linha.
+\end{itemize}
+\textbf{Maior casamento:} testar comentário e operadores de dois caracteres antes dos de um caractere. Assim, \texttt{>=} não vira dois tokens e \texttt{//} não vira duas barras.
+\end{frame}
+
+\begin{frame}{Arquitetura da implementação}
+\begin{enumerate}
+\item \texttt{identifiers.py}: identificadores e palavras reservadas.
+\item \texttt{literals.py}: inteiros, decimais, strings e booleanos.
+\item \texttt{symbols.py}: operadores, delimitadores e comentários.
+\item \texttt{lexer.py}: varredura, integração, posição e erros.
+\item \texttt{main.py}: exemplo de execução.
+\end{enumerate}
+Contrato: \texttt{(token, consumed)} ou \texttt{None}.
+\end{frame}
+
+\begin{frame}[fragile]{Exemplo do resultado}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+{'type': 'KEYWORD', 'value': 'int', ...}
+{'type': 'IDENTIFIER', 'value': 'idade', ...}
+{'type': 'OPERATOR', 'value': '=', ...}
+{'type': 'INTEGER_LITERAL', 'value': '22', ...}
+{'type': 'DELIMITER', 'value': ';', ...}
+\end{lstlisting}
+Cada token registra tipo, lexema, linha e coluna. Se nenhum reconhecedor aceitar o caractere, é lançado \texttt{LexicalError}.
+\end{frame}
+
+\begin{frame}{Testes e validação}
+\begin{itemize}
+\item Testes unitários por reconhecedor e testes de integração.
+\item Casos válidos e inválidos, escapes, maior casamento e comentários.
+\item Verificação de linha/coluna e caracteres inválidos.
+\item Execução reproduzível: \texttt{python -m pytest -v}.
+\end{itemize}
+O resultado numérico deve ser apresentado com base na execução final da suíte.
+\end{frame}
+
+\begin{frame}{Limitações e conclusão}
+\begin{itemize}
+\item O projeto reconhece tokens, mas não valida a gramática do programa.
+\item AFDs tornam explícitos os padrões regulares de cada categoria.
+\item A modularização conecta teoria, implementação e testes.
+\item A minimização demonstrada une os estados equivalentes do AFD booleano.
+\end{itemize}
+\centering\Large Obrigado!
+\end{frame}
+\end{document}
