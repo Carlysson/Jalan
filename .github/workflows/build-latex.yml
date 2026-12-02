@@ -18,13 +18,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Compile report and slides
+      - name: Compile technical report
         uses: xu-cheng/latex-action@v3
         with:
-          root_file: |
-            docs/report/main.tex
-            docs/slides/slides.tex
-          latexmk_use_xelatex: false
+          root_file: docs/report/main.tex
+          args: -pdf -interaction=nonstopmode -halt-on-error
+      - name: Compile Beamer presentation
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: docs/slides/slides.tex
           args: -pdf -interaction=nonstopmode -halt-on-error
       - name: Rename generated PDFs
         run: |
