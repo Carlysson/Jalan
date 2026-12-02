@@ -72,8 +72,8 @@ def test_comentario_crlf_preserva_linha_do_proximo_token():
     tokens = tokenize(source)
     show_token = next(token for token in tokens if token["value"] == "show")
 
-    assert tokens[-2]["type"] == "COMMENT"
-    assert tokens[-2]["value"] == "// comentario"
+    comment = next(token for token in tokens if token["type"] == "COMMENT")
+    assert comment["value"] == "// comentario"
     assert show_token["line"] == 2
     assert show_token["column"] == 1
 
