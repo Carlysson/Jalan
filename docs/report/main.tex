@@ -60,7 +60,7 @@ Palavras reservadas & \texttt{int, double, string, bool, if, else, while, for, f
 Identificadores & \texttt{[A-Za-z\_][A-Za-z0-9\_]*}, exceto palavras reservadas e booleanos\\
 Inteiros & \texttt{[0-9]+}\\
 Decimais & \texttt{[0-9]+.[0-9]+}, com ponto literal\\
-Strings & Aspas duplas; escapes \texttt{"}, \texttt{\textbackslash\textbackslash}, \texttt{\textbackslash n}, \texttt{\textbackslash t}, \texttt{\textbackslash r}\\
+Strings & Aspas duplas; escapes \texttt{\char34}, \texttt{\textbackslash\textbackslash}, \texttt{\textbackslash n}, \texttt{\textbackslash t}, \texttt{\textbackslash r}\\
 Booleanos & \texttt{true}, \texttt{false}\\
 Operadores & \texttt{+ - * / \% = == != > < >= <= \&\& || !}\\
 Delimitadores & \texttt{; ( ) \{ \} ,}\\
@@ -165,11 +165,11 @@ Os quatro estados representam resíduos distintos: início, parte inteira, ponto
 \subsection{Strings}
 Seja $C$ o conjunto de caracteres comuns, excluindo aspas, barra invertida e quebras de linha; seja $E=\{\texttt{\char34},\texttt{\textbackslash},n,t,r\}$ o conjunto de escapes permitidos. Os estados são $q_0$ (início), $q_1$ (conteúdo), $q_2$ (após barra invertida) e $q_f$ (aceitação). As transições são:
 \[
-q_0\xrightarrow{\texttt{"}}q_1,\quad
+q_0\xrightarrow{\texttt{\char34}}q_1,\quad
 q_1\xrightarrow{c\in C}q_1,\quad
 q_1\xrightarrow{\backslash}q_2,\quad
 q_2\xrightarrow{e\in E}q_1,\quad
-q_1\xrightarrow{\texttt{"}}q_f.
+q_1\xrightarrow{\texttt{\char34}}q_f.
 \]
 Strings podem ser vazias; não podem conter quebra física de linha nem escape não permitido.
 
@@ -179,9 +179,9 @@ Strings podem ser vazias; não podem conter quebra física de linha nem escape n
 \node[state] (b) [right=of a] {$q_1$};
 \node[state] (c) [below=of b] {$q_2$};
 \node[state,accepting] (d) [right=of b] {$q_f$};
-\path[->] (a) edge node {\texttt{"}} (b)
+\path[->] (a) edge node {\texttt{\char34}} (b)
 (b) edge[loop above] node {$c\in C$} ()
-(b) edge node[above] {\texttt{"}} (d)
+(b) edge node[above] {\texttt{\char34}} (d)
 (b) edge node[right] {$\backslash$} (c)
 (c) edge[bend right=15] node[below] {$e\in E$} (b);
 \end{tikzpicture}
