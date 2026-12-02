@@ -163,7 +163,7 @@ As transições são $q_0\xrightarrow{d}q_1$, $q_1\xrightarrow{d}q_1$, $q_1\xrig
 Os quatro estados representam resíduos distintos: início, parte inteira, ponto sem dígito fracionário e decimal aceito. Não se afirma redução adicional.
 
 \subsection{Strings}
-Seja $C$ o conjunto de caracteres comuns, excluindo aspas, barra invertida e quebras de linha; seja $E=\{\texttt{"},\texttt{\textbackslash},n,t,r\}$ o conjunto de escapes permitidos. Os estados são $q_0$ (início), $q_1$ (conteúdo), $q_2$ (após barra invertida) e $q_f$ (aceitação). As transições são:
+Seja $C$ o conjunto de caracteres comuns, excluindo aspas, barra invertida e quebras de linha; seja $E=\{\texttt{\char34},\texttt{\textbackslash},n,t,r\}$ o conjunto de escapes permitidos. Os estados são $q_0$ (início), $q_1$ (conteúdo), $q_2$ (após barra invertida) e $q_f$ (aceitação). As transições são:
 \[
 q_0\xrightarrow{\texttt{"}}q_1,\quad
 q_1\xrightarrow{c\in C}q_1,\quad
@@ -218,7 +218,33 @@ As transições são $q_0\xrightarrow{t}q_1\xrightarrow{r}q_2\xrightarrow{u}q_{3
 
 \section{Operadores, delimitadores e comentários}
 \subsection{Operadores}
-Os operadores de um caractere são \texttt{+ - * / \% = > < !}; os de dois caracteres são \texttt{== != >= <= \&\& ||}. Os símbolos isolados \texttt{\&} e \texttt{|} são rejeitados. Para o AFD dos operadores exceto barra, $Q=\{q_0,q_1,q_2,q_3,q_4,q_5\}$ e $F=\{q_1,q_2,q_5\}$. De $q_0$, os símbolos $+,-,*,\%$ levam a $q_1$; $=,!,>,<$ levam a $q_2$; \texttt{\&} leva a $q_3$ e \texttt{|} a $q_4$. De $q_2$, \texttt{=} leva a $q_5$; de $q_3$, \texttt{\&} leva a $q_5$; de $q_4$, \texttt{|} leva a $q_5$. Os estados $q_2$ e $q_5$ são finais para reconhecer os operadores simples e compostos. Formalmente, $M_{op}=(Q,\\Sigma,\\delta,q_0,F)$, com $Q=\\{q_0,q_1,q_2,q_3,q_4,q_5\\}$, $\\Sigma=\\{+,-,*,\\%,=,!,>,<,\\&,|\\}$ e $F=\\{q_1,q_2,q_5\\}$.\n\\begin{center}\n\\begin{tikzpicture}[node distance=20mm,on grid,auto]\n\\node[state,initial] (o0) {$q_0$};\n\\node[state,accepting] (o1) [right=of o0] {$q_1$};\n\\node[state,accepting] (o2) [above right=of o0] {$q_2$};\n\\node[state] (o3) [below right=of o0] {$q_3$};\n\\node[state] (o4) [below=of o3] {$q_4$};\n\\node[state,accepting] (o5) [right=of o2] {$q_5$};\n\\path[->] (o0) edge node[below] {$+,-,*,\\%$} (o1)\n(o0) edge node[above] {$=,!,>,<$} (o2)\n(o0) edge node[above left] {$\\&$} (o3)\n(o0) edge node[left] {$|$} (o4)\n(o2) edge node[above] {$=$} (o5)\n(o3) edge[bend left=15] node[right] {$\\&$} (o5)\n(o4) edge[bend right=15] node[below] {$|$} (o5);\n\\end{tikzpicture}\n\\end{center}
+Os operadores de um caractere são \texttt{+ - * / \% = > < !}; os de dois caracteres são \texttt{== != >= <= \&\& ||}. Os símbolos isolados \texttt{\&} e \texttt{|} são rejeitados. Para o AFD dos operadores exceto barra, $Q=\{q_0,q_1,q_2,q_3,q_4,q_5\}$ e $F=\{q_1,q_2,q_5\}$. De $q_0$, os símbolos $+,-,*,\%$ levam a $q_1$; $=,!,>,<$ levam a $q_2$; \texttt{\&} leva a $q_3$ e \texttt{|} a $q_4$. De $q_2$, \texttt{=} leva a $q_5$; de $q_3$, \texttt{\&} leva a $q_5$; de $q_4$, \texttt{|} leva a $q_5$. Os estados $q_1$, $q_2$ e $q_5$ são finais para reconhecer os operadores simples e compostos. Formalmente,
+\[
+M_{op}=(Q,\Sigma,\delta,q_0,F),
+\]
+com
+\[
+Q=\{q_0,q_1,q_2,q_3,q_4,q_5\},\quad
+\Sigma=\{+,-,*,\%,=,!,>,<,\&,|\},\quad
+F=\{q_1,q_2,q_5\}.
+\]
+\begin{center}
+\begin{tikzpicture}[node distance=20mm,on grid,auto]
+\node[state,initial] (o0) {$q_0$};
+\node[state,accepting] (o1) [right=of o0] {$q_1$};
+\node[state,accepting] (o2) [above right=of o0] {$q_2$};
+\node[state] (o3) [below right=of o0] {$q_3$};
+\node[state] (o4) [below=of o3] {$q_4$};
+\node[state,accepting] (o5) [right=of o2] {$q_5$};
+\path[->] (o0) edge node[below] {$+,-,*,\%$} (o1)
+(o0) edge node[above] {$=,!,>,<$} (o2)
+(o0) edge node[above left] {$\&$} (o3)
+(o0) edge node[left] {$|$} (o4)
+(o2) edge node[above] {$=$} (o5)
+(o3) edge[bend left=15] node[right] {$\&$} (o5)
+(o4) edge[bend right=15] node[below] {$|$} (o5);
+\end{tikzpicture}
+\end{center}
 
 \subsection{Barra e comentários}
 A barra e o comentário compartilham prefixo. O autômato tem $Q=\{q_0,q_1,q_2\}$ e $F=\{q_1,q_2\}$. As transições são $q_0\xrightarrow{/}q_1$, $q_1\xrightarrow{/}q_2$ e $q_2\xrightarrow{c}q_2$ para todo caractere que não seja quebra de linha. $q_1$ reconhece o operador de divisão; $q_2$ reconhece comentário. O LF não é consumido e permanece sob responsabilidade do lexer.
