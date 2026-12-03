@@ -135,6 +135,70 @@ p\sim q \iff \forall w\in\Sigma^*,\
 \textbf{Maior casamento:} testar comentário e operadores de dois caracteres antes dos de um caractere. Assim, \texttt{>=} não vira dois tokens e \texttt{//} não vira duas barras.
 \end{frame}
 
+
+\begin{frame}{Outros autômatos: inteiros e delimitadores}
+\begin{columns}
+\column{0.48\textwidth}
+\textbf{Inteiros:} $D^+$.
+\begin{center}
+\begin{tikzpicture}[node distance=18mm,on grid,auto]
+\node[state,initial] (i0) {$q_0$};
+\node[state,accepting] (i1) [right=of i0] {$q_1$};
+\path[->] (i0) edge node {$d\in D$} (i1)
+(i1) edge[loop above] node {$d\in D$} ();
+\end{tikzpicture}
+\end{center}
+\column{0.48\textwidth}
+\textbf{Delimitadores:} um símbolo de $\{;,(,),\{,\},,\}$.
+\begin{center}
+\begin{tikzpicture}[node distance=18mm,on grid,auto]
+\node[state,initial] (d0) {$q_0$};
+\node[state,accepting] (d1) [right=of d0] {$q_d$};
+\path[->] (d0) edge node {$c\in D_s$} (d1);
+\end{tikzpicture}
+\end{center}
+\end{columns}
+Em ambos, transições não especificadas rejeitam; a versão total acrescentaria estado morto.
+\end{frame}
+
+\begin{frame}{Barra e comentários}
+\begin{center}
+\begin{tikzpicture}[node distance=24mm,on grid,auto]
+\node[state,initial] (s0) {$q_0$};
+\node[state,accepting] (s1) [right=of s0] {$q_1$};
+\node[state,accepting] (s2) [right=of s1] {$q_2$};
+\path[->] (s0) edge node {/} (s1)
+(s1) edge node {/} (s2)
+(s2) edge[loop above] node {$c\ne$ quebra de linha} ();
+\end{tikzpicture}
+\end{center}
+$q_1$ aceita divisão; $q_2$ aceita comentário até CR/LF, sem consumir a quebra de linha.
+\end{frame}
+
+\begin{frame}{Minimização: justificativa formal}
+Antes da união, sejam $p$ e $q$ os estados alcançados após os prefixos \texttt{tru} e \texttt{fals}.
+\[
+L_p=\{w\mid \delta^*(p,w)\in F\}=\{\texttt{e}\}=L_q
+\]
+Logo, $p\sim q$ pela equivalência de Myhill--Nerode: nenhuma continuação distingue os estados.
+\begin{itemize}
+\item A partição inicial separa estados finais e não finais.
+\item O refinamento mantém $p$ e $q$ na mesma classe, pois ambos só aceitam a continuação \texttt{e}.
+\item A fusão produz $q_{37}$ e o AFD booleano com oito estados.
+\end{itemize}
+A implementação também exige fronteira de identificador: \texttt{trueValue} não é literal booleano.
+\end{frame}
+
+\begin{frame}{Limite do projeto e árvores de derivação}
+\begin{itemize}
+\item O projeto termina na análise léxica: produz uma sequência de tokens.
+\item Árvores de derivação exigem uma gramática e uma etapa de análise sintática.
+\item Como não há parser no escopo implementado, não atribuímos ao lexer a construção de árvores.
+\item Exibimos a sequência de tokens como resultado efetivamente produzido.
+\end{itemize}
+Se o docente exigir uma árvore de derivação, será necessário ampliar o escopo com uma gramática/parser, não apenas alterar o relatório.
+\end{frame}
+
 \begin{frame}{Arquitetura da implementação}
 \begin{enumerate}
 \item \texttt{identifiers.py}: identificadores e palavras reservadas.
