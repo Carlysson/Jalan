@@ -41,7 +41,7 @@ jobs:
         with:
           name: jalan-documentos-pdf
           path: |
-            docs/report/main.pdf
-            docs/slides/slides.pdf
+            main.pdf
+            slides.pdf
           if-no-files-found: error
           retention-days: 30
