@@ -30,8 +30,8 @@ jobs:
           args: -pdf -interaction=nonstopmode -halt-on-error
       - name: Publish PDFs in repository
         run: |
-          cp docs/report/main.pdf Relatorio_Tecnico_Jalan.pdf
-          cp docs/slides/slides.pdf Apresentacao_Jalan.pdf
+          cp main.pdf Relatorio_Tecnico_Jalan.pdf
+          cp slides.pdf Apresentacao_Jalan.pdf
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Relatorio_Tecnico_Jalan.pdf Apresentacao_Jalan.pdf
