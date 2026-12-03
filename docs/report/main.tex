@@ -254,6 +254,65 @@ Para $D_s=\{\texttt{;,(,),\{,\},,}\}$, o AFD tem $Q=\{q_0,q_d\}$, estado inicial
 
 A implementação tenta comentário, operador de dois caracteres, operador de um caractere e delimitador, nessa ordem. Essa prioridade preserva o maior casamento.
 
+
+\subsection{Definição formal consolidada dos autômatos}
+Nesta seção, cada reconhecedor é descrito como um autômato determinístico parcial. Para obter a definição clássica de AFD total, acrescenta-se um estado morto $q_m$ e direciona-se a ele toda transição não especificada; de $q_m$, todos os símbolos retornam a $q_m$. Os alfabetos abaixo são classes de símbolos, não necessariamente caracteres isolados.
+
+\paragraph{Identificadores.}
+$M_{\mathrm{id}}=(Q,\Sigma,\delta,q_0,F)$, com $Q=\{q_0,q_1,q_e\}$, $\Sigma=\{L,D,O\}$, estado inicial $q_0$, $F=\{q_1\}$ e transições dadas pela tabela da Seção 5. A classe $L$ contém letras ASCII e sublinhado; $D$ contém algarismos; $O$ representa os demais caracteres.
+
+\paragraph{Inteiros.}
+$M_{\mathrm{int}}=(\{q_0,q_1\},D,\delta,q_0,\{q_1\})$, em que $D=\{0,\ldots,9\}$, $\delta(q_0,d)=q_1$ e $\delta(q_1,d)=q_1$ para todo $d\in D$.
+
+\begin{center}
+\begin{tikzpicture}[node distance=27mm,on grid,auto]
+\node[state,initial] (i0) {$q_0$};
+\node[state,accepting] (i1) [right=of i0] {$q_1$};
+\path[->] (i0) edge node {$d\in D$} (i1)
+(i1) edge[loop above] node {$d\in D$} ();
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Decimais.}
+$M_{\mathrm{dec}}=(\{q_0,q_1,q_2,q_3\},D\cup\{\texttt{.}\},\delta,q_0,\{q_3\})$, com transições: $\delta(q_0,d)=q_1$, $\delta(q_1,d)=q_1$, $\delta(q_1,\texttt{.})=q_2$, $\delta(q_2,d)=q_3$ e $\delta(q_3,d)=q_3$, para todo $d\in D$.
+
+\paragraph{Strings.}
+$M_{\mathrm{str}}=(\{q_0,q_1,q_2,q_f\},\Sigma_{\mathrm{str}},\delta,q_0,\{q_f\})$. O alfabeto é particionado em aspa, barra invertida, quebra de linha, caractere comum $C$ e escape permitido $E$. As transições são as especificadas na Subseção de strings; todas as demais rejeitam. $C$ exclui aspas, barra invertida e CR/LF; $E=\{\texttt{"},\texttt{\textbackslash},\texttt{n},\texttt{t},\texttt{r}\}$.
+
+\paragraph{Booleanos minimizados.}
+$M_{\mathrm{bool}}=(Q,\Sigma,\delta,q_0,\{q_f\})$, com $Q=\{q_0,q_1,q_2,q_4,q_5,q_6,q_{37},q_f\}$ e $\Sigma=\{\texttt{t,r,u,e,f,a,l,s}\}$. As oito transições estão listadas na Subseção de booleanos. A máquina aceita somente as palavras \texttt{true} e \texttt{false}; a verificação de fronteira de identificador é uma condição léxica adicional aplicada pelo reconhecedor.
+
+\paragraph{Operadores.}
+O AFD de operadores exceto barra é $M_{\mathrm{op}}=(Q,\Sigma,\delta,q_0,F)$, com $Q=\{q_0,q_1,q_2,q_3,q_4,q_5\}$, $\Sigma=\{+,-,*,\%,=,!,>,<,\&,|\}$, $F=\{q_1,q_2,q_5\}$ e as transições descritas na Subseção de operadores. A barra é tratada junto ao reconhecedor de comentários.
+
+\paragraph{Barra e comentários.}
+$M_{\mathrm{slash}}=(\{q_0,q_1,q_2\},\Sigma_{\mathrm{slash}},\delta,q_0,\{q_1,q_2\})$. A partir de $q_0$, a barra leva a $q_1$; uma segunda barra leva a $q_2$; em $q_2$, cada caractere diferente de CR/LF mantém o estado. $q_1$ reconhece divisão e $q_2$ reconhece comentário. O fim de linha não é consumido.
+
+\begin{center}
+\begin{tikzpicture}[node distance=27mm,on grid,auto]
+\node[state,initial] (s0) {$q_0$};
+\node[state,accepting] (s1) [right=of s0] {$q_1$};
+\node[state,accepting] (s2) [right=of s1] {$q_2$};
+\path[->] (s0) edge node {/} (s1)
+(s1) edge node {/} (s2)
+(s2) edge[loop above] node {$c\ne\mathrm{CR,LF}$} ();
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Delimitadores.}
+$M_{\mathrm{del}}=(\{q_0,q_d\},D_s,\delta,q_0,\{q_d\})$, em que $D_s=\{\texttt{;,(,),\{,\},,}\}$ e $\delta(q_0,c)=q_d$ para todo $c\in D_s$.
+
+\begin{center}
+\begin{tikzpicture}[node distance=30mm,on grid,auto]
+\node[state,initial] (d0) {$q_0$};
+\node[state,accepting] (d1) [right=of d0] {$q_d$};
+\path[->] (d0) edge node {$c\in D_s$} (d1);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Sobre árvores de derivação.}
+A proposta de avaliação menciona árvores de derivação. Elas pertencem à análise sintática de uma gramática, enquanto o escopo implementado neste projeto termina na identificação de tokens e não contém parser nem gramática sintática. Por isso, não se apresenta uma árvore de derivação de programa como se ela fosse produzida pelo lexer. Como evidência do limite do projeto, apresenta-se a sequência de tokens no exemplo de tokenização; a construção de uma árvore exigiria uma etapa sintática fora do escopo definido.
+
 \section{Implementação e exemplo de tokenização}
 A função pública \texttt{tokenize(source)} inicia linha e coluna em 1. Em cada iteração, ignora espaços em branco ou consulta os reconhecedores. O token reconhecido é acrescentado à lista, e a posição é atualizada pelo número de caracteres consumidos. Se todos retornarem \texttt{None}, ocorre \texttt{LexicalError}.
 
