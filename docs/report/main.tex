@@ -277,7 +277,7 @@ $M_{\mathrm{int}}=(\{q_0,q_1\},D,\delta,q_0,\{q_1\})$, em que $D=\{0,\ldots,9\}$
 $M_{\mathrm{dec}}=(\{q_0,q_1,q_2,q_3\},D\cup\{\texttt{.}\},\delta,q_0,\{q_3\})$, com transições: $\delta(q_0,d)=q_1$, $\delta(q_1,d)=q_1$, $\delta(q_1,\texttt{.})=q_2$, $\delta(q_2,d)=q_3$ e $\delta(q_3,d)=q_3$, para todo $d\in D$.
 
 \paragraph{Strings.}
-$M_{\mathrm{str}}=(\{q_0,q_1,q_2,q_f\},\Sigma_{\mathrm{str}},\delta,q_0,\{q_f\})$. O alfabeto é particionado em aspa, barra invertida, quebra de linha, caractere comum $C$ e escape permitido $E$. As transições são as especificadas na Subseção de strings; todas as demais rejeitam. $C$ exclui aspas, barra invertida e CR/LF; $E=\{\texttt{"},\texttt{\textbackslash},\texttt{n},\texttt{t},\texttt{r}\}$.
+$M_{\mathrm{str}}=(\{q_0,q_1,q_2,q_f\},\Sigma_{\mathrm{str}},\delta,q_0,\{q_f\})$. O alfabeto é particionado em aspa, barra invertida, quebra de linha, caractere comum $C$ e escape permitido $E$. As transições são as especificadas na Subseção de strings; todas as demais rejeitam. $C$ exclui aspas, barra invertida e CR/LF; $E=\{\texttt{\char34},\texttt{\textbackslash},\texttt{n},\texttt{t},\texttt{r}\}$.
 
 \paragraph{Booleanos minimizados.}
 $M_{\mathrm{bool}}=(Q,\Sigma,\delta,q_0,\{q_f\})$, com $Q=\{q_0,q_1,q_2,q_4,q_5,q_6,q_{37},q_f\}$ e $\Sigma=\{\texttt{t,r,u,e,f,a,l,s}\}$. As oito transições estão listadas na Subseção de booleanos. A máquina aceita somente as palavras \texttt{true} e \texttt{false}; a verificação de fronteira de identificador é uma condição léxica adicional aplicada pelo reconhecedor.
