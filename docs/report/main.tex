@@ -188,7 +188,15 @@ Strings podem ser vazias; não podem conter quebra física de linha nem escape n
 \end{center}
 
 \subsection{Booleanos}
-O autômato reconhece exatamente \texttt{true} e \texttt{false}. Antes da minimização, os caminhos chegavam a estados distintos após ler \texttt{tru} e \texttt{fals}; ambos tinham a mesma continuação restante, \texttt{e}. Esses estados são equivalentes e foram unidos em $q_{37}$. A máquina minimizada tem oito estados:
+O autômato reconhece exatamente \texttt{true} e \texttt{false}. Antes da união, os caminhos chegavam a estados distintos $p$ e $q$ após ler \texttt{tru} e \texttt{fals}; ambos tinham a mesma continuação restante, \texttt{e}. A demonstração por refinamento de partições considera também um estado morto $q_m$ para completar o AFD. A partição inicial separa o estado final dos não finais:
+\[
+P_0=\{\{q_f\},\{q_0,q_1,q_2,q_4,q_5,q_6,p,q,q_m\}\}.
+\]
+No primeiro refinamento, $p$ e $q$ permanecem juntos, pois ambos possuem transição por \texttt{e} para $q_f$ e nenhuma outra transição. Os estados restantes são separados pelas diferentes classes de símbolos que levam aos blocos; $q_m$ permanece isolado:
+\[
+P_1=\{\{q_f\},\{p,q\},\{q_0\},\{q_1\},\{q_2\},\{q_4\},\{q_5\},\{q_6\},\{q_m\}\}.
+\]
+O refinamento seguinte não divide nenhum bloco, portanto $P_2=P_1$ é estável. A única fusão de estados alcançáveis é $p\equiv q$, representada por $q_{37}$. Desconsiderando o estado morto auxiliar, que não é materializado no código parcial, a máquina minimizada tem oito estados:
 \[
 Q=\{q_0,q_1,q_2,q_4,q_5,q_6,q_{37},q_f\},\quad
 \Sigma=\{t,r,u,e,f,a,l,s\},\quad F=\{q_f\}.
@@ -311,7 +319,25 @@ $M_{\mathrm{del}}=(\{q_0,q_d\},D_s,\delta,q_0,\{q_d\})$, em que $D_s=\{\texttt{;
 \end{center}
 
 \paragraph{Sobre árvores de derivação.}
-A proposta de avaliação menciona árvores de derivação. Elas pertencem à análise sintática de uma gramática, enquanto o escopo implementado neste projeto termina na identificação de tokens e não contém parser nem gramática sintática. Por isso, não se apresenta uma árvore de derivação de programa como se ela fosse produzida pelo lexer. Como evidência do limite do projeto, apresenta-se a sequência de tokens no exemplo de tokenização; a construção de uma árvore exigiria uma etapa sintática fora do escopo definido.
+A proposta de avaliação menciona árvores de derivação. Elas pertencem à análise sintática, etapa posterior à análise léxica. Para demonstrar o conceito sem atribuir ao lexer uma funcionalidade que não implementa, apresenta-se uma gramática ilustrativa restrita a uma declaração inteira simples:
+\[
+\begin{aligned}
+Decl &\to Tipo\ IDENTIFIER\ =\ INTEGER\_LITERAL\ ;\\
+Tipo &\to \texttt{int}\mid\texttt{double}\mid\texttt{string}\mid\texttt{bool}.
+\end{aligned}
+\]
+Para a sequência de tokens de \texttt{int idade = 22;}, a árvore de derivação ilustrativa é:
+\begin{center}
+\begin{tikzpicture}[level distance=10mm,sibling distance=24mm,every node/.style={font=\small}]
+\node {Decl}
+ child {node {Tipo} child {node {\texttt{int}}}}
+ child {node {\texttt{IDENTIFIER}} child {node {\texttt{idade}}}}
+ child {node {\texttt{=}}}
+ child {node {\texttt{INTEGER\_LITERAL}} child {node {\texttt{22}}}}
+ child {node {\texttt{;}}};
+\end{tikzpicture}
+\end{center}
+A árvore é uma ilustração teórica construída a partir da gramática reduzida acima; não é gerada pelo programa. O projeto continua limitado à análise léxica e não contém parser nem validação sintática geral.
 
 \section{Implementação e exemplo de tokenização}
 A função pública \texttt{tokenize(source)} inicia linha e coluna em 1. Em cada iteração, ignora espaços em branco ou consulta os reconhecedores. O token reconhecido é acrescentado à lista, e a posição é atualizada pelo número de caracteres consumidos. Se todos retornarem \texttt{None}, ocorre \texttt{LexicalError}.
